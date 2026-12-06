@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zookeeper
+spec:
+  serviceName: zookeeper
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: dce-zookeeper
+  template:
+    metadata:
+      labels:
+        app: dce-zookeeper
+    spec:
+      containers:
+        - name: zookeeper
+          image: dce-zookeeper:minikube
+          imagePullPolicy: Never
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              ordinal=${POD_NAME##*-}
+              export ZOO_MY_ID=$((ordinal + 1))
+              ZOO_SERVERS=$(for id in $(seq "$ZOO_REPLICAS"); do
+                printf 'server.%s=zookeeper-%s.zookeeper:2888:3888;2181\n' "$id" "$((id - 1))"
+              done)
+              export ZOO_SERVERS
+              chown zookeeper:zookeeper /var/lib/zookeeper
+              exec /usr/local/bin/docker-entrypoint.sh
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: ZK_SERVER_HEAP
+              value: "256"
+            - name: ZOO_REPLICAS
+              value: ""
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  printf srvr | nc -w 2 127.0.0.1 2181 |
+                    grep -Eq '^Mode: (leader|follower)$'
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/zookeeper
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi

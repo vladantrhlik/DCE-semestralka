@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  selector:
+    matchLabels:
+      app: dce-frontend
+  template:
+    metadata:
+      labels:
+        app: dce-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: dce-frontend:minikube
+          imagePullPolicy: Never
+          env:
+            - name: ZK_HOSTS
+              value: zookeeper:2181
+            - name: ZK_START_TIMEOUT
+              value: "60"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5

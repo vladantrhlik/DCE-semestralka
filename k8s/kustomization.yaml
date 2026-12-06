@@ -1,0 +1,20 @@
+# The launchers use kubectl apply -k ./k8s to apply these manifests together.
+resources:
+  - service-zookeeper.yml
+  - statefulset-zookeeper.yml
+  - service-frontend.yml
+  - deployment-frontend.yml
+
+# Copy spec.replicas into ZOO_REPLICAS so each pod builds a matching peer list.
+# Set the ZooKeeper node count once in statefulset-zookeeper.yml.
+replacements:
+  - source:
+      kind: StatefulSet
+      name: zookeeper
+      fieldPath: spec.replicas
+    targets:
+      - select:
+          kind: StatefulSet
+          name: zookeeper
+        fieldPaths:
+          - spec.template.spec.containers.[name=zookeeper].env.[name=ZOO_REPLICAS].value
