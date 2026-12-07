@@ -4,7 +4,7 @@ Distribuovaný key-value store postavený na Apache ZooKeeperu s jednoduchým RE
 frontendem. Zdrojové soubory obou kontejnerů jsou oddělené v adresářích `zookeeper/`
 a `frontend/`; oba image vycházejí z Alpine Linuxu.
 
-## Spuštění
+## Část 1 – Docker Compose
 
 Z kořene projektu spusťte tříuzlový ZooKeeper ensemble a jeden frontend:
 
