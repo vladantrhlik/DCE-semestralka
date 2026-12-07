@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: zookeeper
-          image: dce-zookeeper:minikube
-          imagePullPolicy: Never
+          image: ghcr.io/vladantrhlik/dce-zookeeper:latest
+          imagePullPolicy: Always
           command: [/bin/sh, -ec]
           args:
             - |

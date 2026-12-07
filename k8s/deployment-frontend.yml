@@ -13,8 +13,8 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: dce-frontend:minikube
-          imagePullPolicy: Never
+          image: ghcr.io/vladantrhlik/dce-frontend:latest
+          imagePullPolicy: Always
           env:
             - name: ZK_HOSTS
               value: zookeeper:2181
